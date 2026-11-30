@@ -219,18 +219,25 @@ function canon(name){const k=norm(name);if(S.al[k])return S.al[k];const d=Object
 $("pr").onclick=()=>{const z=$("zs").checked,rows=[];
 [["bolt",tabP($("bolt").value)],["uber",uberP($("uber").value)],["fn",fnP($("fn").value)]].forEach(([p,l])=>l.forEach(r=>{if(z&&r.g===0&&r.n===0)return;rows.push({p,name:r.name,g:r.g,n:r.n,c:canon(r.name),pick:""})}));
 P={rows};drawP()};
+function rkey(c){const e=Object.entries(S.dr).find(([i,d])=>norm(d.name)===norm(c)||norm(cleanN(d.name))===norm(c));return e?e[0]:key(c)}
+function clearList(){const wk=$("wk").value,old=(S.wk[wk]&&S.wk[wk].rows)||{},out=[];if(!P)return out;
+const pl={};P.rows.forEach(r=>{(pl[r.p]=pl[r.p]||new Set()).add(rkey(r.c||r.pick||r.name))});
+Object.keys(pl).forEach(p=>Object.keys(old).forEach(k=>{if(!pl[p].has(k)&&old[k]&&old[k][p])out.push({k,p,name:(S.dr[k]&&S.dr[k].name)||k,g:old[k][p].g||0,n:old[k][p].n||0})}));return out}
 function drawP(){if(!P||!P.rows.length){$("pv").innerHTML='<p class="wa">Не найдено ни одной строки. Проверьте вставленный текст.</p>';return}
 const names=Object.values(S.dr).map(d=>d.name).sort();
 let h='<div class="tw"><table><tr><th>Платформа</th><th>Имя в отчёте</th><th>Водитель</th><th class="n">С нал.</th><th class="n">На счёт</th></tr>';
 P.rows.forEach((r,i)=>{h+='<tr><td>'+PN[r.p]+'</td><td>'+esc(r.name)+'</td><td>'+(r.c?'<span class="ok">'+esc(r.c)+'</span>':'<span class="wa">новый</span> <select data-i="'+i+'"><option value="">Это уже есть в списке…</option>'+names.map(n=>'<option'+(n===r.pick?' selected':'')+'>'+esc(n)+'</option>').join("")+'</select>')+'</td><td class="n">'+f(r.g)+'</td><td class="n">'+f(r.n)+'</td></tr>'});
-h+='</table></div><p class="mut">Новые водители будут добавлены. Похожие имена программа сама не объединяет.</p><button id="sv">Сохранить в неделю '+esc(wl($("wk").value))+'</button>';
+h+='</table></div><p class="mut">Новые водители будут добавлены. Похожие имена программа сама не объединяет.</p>';
+const cl=clearList();if(cl.length)h+='<p class="wa">Загрузка заменяет данные платформы за эту неделю. Будут очищены (их нет в новой вставке): '+cl.map(x=>esc(x.name)+' — '+PN[x.p]+' ('+f(x.g)+' / '+f(x.n)+')').join('; ')+'</p>';
+h+='<button id="sv">Сохранить в неделю '+esc(wl($("wk").value))+'</button>';
 $("pv").innerHTML=h;$("sv").onclick=saveW;
 $("pv").querySelectorAll("select").forEach(s=>s.onchange=()=>{if(s.value){P.rows[+s.dataset.i].pick=s.value}})}
 async function saveW(){const wk=$("wk").value;if(!wk)return;if(fzOn(wk)){$("st").textContent="Неделя зафиксирована. Откройте её над таблицей, чтобы загрузить данные.";return}$("st").textContent="Сохраняю…";
 try{const rows=JSON.parse(JSON.stringify((S.wk[wk]&&S.wk[wk].rows)||{}));const al=Object.assign({},S.al);const made={};
-for(const r of P.rows){let c=r.c||r.pick||r.name;if(r.pick)al[norm(r.name)]=r.pick;const k=(()=>{const e=Object.entries(S.dr).find(([i,d])=>norm(d.name)===norm(c)||norm(cleanN(d.name))===norm(c));return e?e[0]:key(c)})();
+for(const r of P.rows){let c=r.c||r.pick||r.name;if(r.pick)al[norm(r.name)]=r.pick;const k=rkey(c);
 if(!S.dr[k]&&!made[k]){made[k]=1;await db.doc("drivers/"+k).set({name:c,tariff:"Стандарт",fixed:0})}
 rows[k]=rows[k]||{};rows[k][r.p]={g:r.g,n:r.n}}
+for(const x of clearList()){if(rows[x.k]){delete rows[x.k][x.p];if(!Object.keys(rows[x.k]).length)delete rows[x.k]}}
 await db.doc("meta/al").set({map:al});await db.doc("weeks/"+wk).set({rows});
 const cn={bolt:0,uber:0,fn:0};P.rows.forEach(r=>cn[r.p]++);$("st").textContent="Сохранено: Bolt "+cn.bolt+", Uber "+cn.uber+", FreeNow "+cn.fn;P=null;$("pv").innerHTML="";["bolt","uber","fn"].forEach(i=>$(i).value="")}catch(e){$("st").textContent="Ошибка сохранения: "+(e.code||e.message)}}
 // ---- calculation
