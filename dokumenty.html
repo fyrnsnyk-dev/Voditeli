@@ -523,11 +523,11 @@ async function doAction(r, act, amountText, reason, ed) {
     if (r.acc_batch && !confirm(`Этот документ уже ушёл бухгалтеру в пакете ${r.acc_batch}. Всё равно вернуть на проверку?`)) return 'cancel';
     upd = { status: 'pending', reject_reason: null, auto_accepted: false };
   } else return 'cancel';
-  const { error } = await sb.from('invoices').update(upd).eq('id', r.id);
+  const { data: fresh, error } = await sb.from('invoices').update(upd).eq('id', r.id).select('*').maybeSingle();
   if (error) return error.code === '23505'
     ? 'Нельзя: такой же документ (продавец, сумма, дата) уже есть среди принятых или ждущих. Сначала отклоните тот.'
     : 'Ошибка: ' + esc(error.message);
-  Object.assign(r, upd);
+  Object.assign(r, upd, fresh || {});   // даты принятия/отклонения ставит база — берём их оттуда
   return null;
 }
 document.addEventListener('click', async e => {
