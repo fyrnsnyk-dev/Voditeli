@@ -227,6 +227,7 @@ const T = {
 "qualityOk": "Фото чёткое ✓ Остальное проверим при отправке.",
 "fillAll": "Заполните все поля со звёздочкой и поставьте галочку.",
 "badNip": "NIP продавца неверный: проверьте 10 цифр.",
+"ownNip": "Это NIP нашей фирмы (покупателя). Введите NIP продавца — того, кто выставил фактуру.",
 "paragonCamera": "Парагон нужно сфотографировать камерой сейчас. Из галереи подойдёт только снимок не старше 10 дней.",
 "verifying": "Сверяем данные с фото…",
 "notFound": "На фото не нашлось:",
@@ -318,6 +319,7 @@ const T = {
 "qualityOk": "Zdjęcie ostre ✓ Resztę sprawdzimy przy wysyłaniu.",
 "fillAll": "Wypełnij wszystkie pola z gwiazdką i zaznacz pole.",
 "badNip": "Błędny NIP sprzedawcy: sprawdź 10 cyfr.",
+"ownNip": "To NIP naszej firmy (nabywcy). Wpisz NIP sprzedawcy — tego, kto wystawił fakturę.",
 "paragonCamera": "Paragon trzeba sfotografować aparatem teraz. Z galerii przyjmujemy tylko zdjęcie nie starsze niż 10 dni.",
 "verifying": "Porównujemy dane ze zdjęciem…",
 "notFound": "Na zdjęciu nie znaleziono:",
@@ -409,6 +411,7 @@ const T = {
 "qualityOk": "Фото чітке ✓ Решту перевіримо під час надсилання.",
 "fillAll": "Заповніть усі поля із зірочкою та поставте галочку.",
 "badNip": "Невірний NIP продавця: перевірте 10 цифр.",
+"ownNip": "Це NIP нашої фірми (покупця). Введіть NIP продавця — того, хто виставив фактуру.",
 "paragonCamera": "Парагон потрібно сфотографувати камерою зараз. З галереї підійде лише знімок не старший за 10 днів.",
 "verifying": "Звіряємо дані з фото…",
 "notFound": "На фото не знайдено:",
@@ -500,6 +503,7 @@ const T = {
 "qualityOk": "Фота выразнае ✓ Астатняе праверым пры адпраўцы.",
 "fillAll": "Запоўніце ўсе палі з зорачкай і пастаўце адзнаку.",
 "badNip": "NIP прадаўца няправільны: праверце 10 лічбаў.",
+"ownNip": "Гэта NIP нашай фірмы (пакупніка). Увядзіце NIP прадаўца — таго, хто выставіў фактуру.",
 "paragonCamera": "Парагон трэба сфатаграфаваць камерай зараз. З галерэі падыдзе толькі здымак не старэйшы за 10 дзён.",
 "verifying": "Зверваем даныя з фота…",
 "notFound": "На фота не знойдзена:",
@@ -591,6 +595,7 @@ const T = {
 "qualityOk": "Photo is sharp ✓ The rest is checked when you send.",
 "fillAll": "Fill in all fields marked * and tick the box.",
 "badNip": "Seller NIP is invalid: check the 10 digits.",
+"ownNip": "This is our company's NIP (the buyer). Enter the seller's NIP — whoever issued the invoice.",
 "paragonCamera": "Photograph the receipt with the camera now. From the gallery, only a photo not older than 10 days is accepted.",
 "verifying": "Checking your data against the photo…",
 "notFound": "Not found on the photo:",
@@ -1767,6 +1772,7 @@ async function checkVat(nip) {
 $('sellerNip').addEventListener('change', async () => {
   const nip = $('sellerNip').value.replace(/\D/g, '');
   $('sellerInfo').textContent = '';
+  if (FIRM_NIP && nip === FIRM_NIP) { $('sellerInfo').textContent = t('ownNip'); return; }
   if (!nipValid(nip)) return;
   $('sellerInfo').textContent = t('vatChecking');
   const r = await checkVat(nip);
@@ -1872,6 +1878,7 @@ $('sendBtn').onclick = async () => {
   if (!prepared || !(amount > 0) || !sellerNip)
     return msg('sendMsg', () => (t('fillAll')), 'bad');
   if (sellerNip && !nipValid(sellerNip)) return msg('sendMsg', () => (t('badNip') + ' (' + sellerNip.length + ' / 10)'), 'bad');
+  if (FIRM_NIP && sellerNip === FIRM_NIP) return msg('sendMsg', () => (t('ownNip')), 'bad');
   if (par && !prepared.fresh) return msg('sendMsg', () => (t('paragonCamera')), 'bad');
 
   $('sendBtn').disabled = true;

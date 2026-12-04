@@ -181,6 +181,12 @@
       </div>
       <label>Сумма, zł (можно исправить)</label>
       <input id="vAmt" type="text" inputmode="decimal">
+      <div class="grid2" style="margin-top:6px">
+        <div><label>NIP продавца</label><input id="vNip" type="text" inputmode="numeric"></div>
+        <div><label>Дата</label><input id="vDate" type="date"></div>
+      </div>
+      <label>Номер фактуры</label>
+      <input id="vNum" type="text">
       <div class="grid2" style="margin-top:8px">
         <button class="btn ok" id="vAccept">✓ Принять</button>
         <button class="btn ghost" id="vReopen">↺ Вернуть на проверку</button>
@@ -447,6 +453,7 @@ function card(r) {
   if (oc.shop) tags.push(`<span class="tag bad">Магазин: ${esc(oc.shop)} — проверьте позиции</span>`);
   if (oc.dateManual) tags.push('<span class="tag warn">Дата введена вручную</span>');
   const vat = r.vat_check || {};
+  if (String(r.seller_nip || '').replace(/\D/g, '') === OWN_NIP(r)) tags.push('<span class="tag bad">NIP продавца = NIP нашей фирмы — исправьте по фото</span>');
   if (vat.ok === true) tags.push('<span class="tag ok">NIP в реестре VAT</span>');
   else if (vat.ok === false) tags.push(`<span class="tag bad">${vat.found ? 'Продавец не активен в VAT' : 'NIP нет в реестре VAT'}</span>`);
   if (r.in_ksef) tags.push(`<span class="tag ksef">KSeF${r.ksef_hash ? ' (QR)' : ''} — не бухгалтеру</span>`);
@@ -483,12 +490,27 @@ function card(r) {
 }
 
 // ---------- действия ----------
-async function doAction(r, act, amountText, reason) {
+const OWN_NIP = r => String((r && r.buyer_nip) || '5833530463').replace(/\D/g, '');
+function nipOk(n) { if (!/^\d{10}$/.test(n)) return false; const w = [6, 5, 7, 2, 3, 4, 5, 6, 7]; let s = 0; for (let i = 0; i < 9; i++) s += w[i] * +n[i]; return s % 11 === +n[9]; }
+async function doAction(r, act, amountText, reason, ed) {
   let upd;
   if (act === 'accept') {
     const a = parseFloat(String(amountText ?? r.gross_amount).replace(/\s/g, '').replace(',', '.'));
     if (!(a > 0)) return 'Неверная сумма.';
     upd = { status: 'accepted', gross_amount: Math.round(a * 100) / 100, reject_reason: null };
+    if (ed) {   // исправления из окна просмотра: NIP, дата, номер
+      const nip = String(ed.nip || '').replace(/\D/g, ''), num = String(ed.num || '').trim(), dt = ed.date || null;
+      if (!nipOk(nip)) return 'Неверный NIP продавца: проверьте 10 цифр.';
+      if (nip === OWN_NIP(r)) return 'Это NIP нашей фирмы (покупателя). Впишите NIP продавца с фото.';
+      const ch = nip !== String(r.seller_nip || '').replace(/\D/g, '') || num !== (r.invoice_number || '') || (dt || null) !== (r.invoice_date || null);
+      if (ch) {
+        Object.assign(upd, { seller_nip: nip, invoice_number: num || null, invoice_date: dt });
+        if (!r.ksef_hash) Object.assign(upd, { in_ksef: false, ksef_number: null });   // заново сверится с KSeF при следующей синхронизации
+        if (nip !== String(r.seller_nip || '').replace(/\D/g, '')) {
+          try { const v = await sb.rpc('check_vat_nip', { p_nip: nip }); if (!v.error && v.data) upd.vat_check = v.data; } catch (e) {}
+        }
+      }
+    } else if (String(r.seller_nip || '').replace(/\D/g, '') === OWN_NIP(r)) return 'NIP продавца = NIP нашей фирмы. Откройте документ на весь экран и исправьте NIP по фото.';
   } else if (act === 'reject') {
     if (!reason) return 'Выберите причину отклонения — водитель увидит её в приложении.';
     if (reason === 'other') {
@@ -553,6 +575,8 @@ function showDoc() {
   $('vReopen').disabled = r.status === 'pending';
   $('vReject').disabled = r.status === 'rejected';
   $('vAmt').disabled = r.status === 'accepted';
+  $('vNip').value = r.seller_nip || ''; $('vDate').value = r.invoice_date || ''; $('vNum').value = r.invoice_number || '';
+  ['vNip', 'vDate', 'vNum'].forEach(id => $(id).disabled = r.status === 'accepted');
   $('vPrev').disabled = vIdx <= 0; $('vNext').disabled = vIdx >= vList.length - 1;
   const tmp = document.createElement('div'); tmp.innerHTML = card(r);
   const info = tmp.querySelector('.card > div:last-child'); info.querySelector('.actions').remove();
@@ -561,7 +585,7 @@ function showDoc() {
 async function vAct(act) {
   const r = rows.find(x => x.id === vList[vIdx]); if (!r) return;
   ['vAccept', 'vReopen', 'vReject'].forEach(id => $(id).disabled = true);
-  const err = await doAction(r, act, $('vAmt').value, $('vReason').value);
+  const err = await doAction(r, act, $('vAmt').value, $('vReason').value, act === 'accept' ? { nip: $('vNip').value, date: $('vDate').value, num: $('vNum').value } : null);
   if (err) { showDoc(); if (err !== 'cancel') $('vMsg').innerHTML = `<div class="msg bad">${err}</div>`; return; }
   // документ ушёл из текущей вкладки — убираем его из очереди и показываем следующий
   const f = TABS.find(x => x[0] === tab)[2];
