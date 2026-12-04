@@ -120,7 +120,7 @@ nav button.on{background:var(--card);color:var(--fg);border-bottom-color:var(--a
 <button id="fadd">Добавить</button> <span id="fm" class="mut"></span>
 </div>
 <div id="il"></div>
-<div class="card"><b>Что значит каждое поле</b><ul class="mut" style="margin:6px 0 0;padding-left:18px"><li><b>Водитель</b>: с кого удерживаем (или кому добавляем).</li><li><b>Что это</b>: «Разовая запись» делается один раз за выбранную неделю. «Регулярно или в рассрочку» повторяется каждую неделю или месяц, пока не закончится.</li><li><b>Категория</b>: в какой столбец таблицы попадёт сумма (Аренда, Долг, Долг ZUS, Выплата ZUS).</li><li><b>Название</b>: пометка для себя, водителю не показывается.</li><li><b>Сумма (zł)</b>: у разовой записи вся сумма. У регулярной это сумма за один период: сколько удерживать за неделю или за месяц (например 500 в неделю или 1532,76 в месяц).</li><li><b>Делить на части по (zł) в неделю</b> (только при периодичности «Месяц»): сумма месяца удерживается частями по этой сумме каждую неделю, начиная с первой недели месяца, пока не наберётся вся сумма месяца. Последняя часть меньше. В следующем месяце всё повторяется само. Пример: сумма 1532,76, часть 600 даёт 600, 600, 332,76. «Общую сумму долга» в этом случае оставьте пустой. Если водителю за неделю не хватило денег, невыплаченное остаётся долгом и переносится кнопкой «Перенести долги».</li><li><b>Общая сумма долга</b> (только у регулярной): сколько водитель должен вернуть всего (например 2000). Части удерживаются, пока не наберётся эта сумма. Последняя часть может быть меньше. Если поле пустое, удержание идёт без конца, пока вы не удалите запись.</li><li><b>Направление</b> (разовая): «Удержать» вычитает из выплаты, «Добавить» прибавляет.</li><li><b>Неделя</b> (разовая): за какую неделю запись.</li><li><b>Периодичность</b>: раз в неделю или раз в месяц.</li><li><b>Дата начала</b>: с какой недели начинать. Лучше указать понедельник этой недели.</li><li><b>Дата окончания</b>: после неё удержание прекращается, даже если общая сумма не набрана. Можно оставить пустой.</li><li><b>Получатель</b> и <b>сумма получателю за одну часть</b>: если удержанное надо передать другому водителю, выберите его и укажите, сколько ему идёт с каждой части.</li><li><b>Удалить</b> (в списке выше): останавливает запись. Нажмите дважды для подтверждения.</li></ul></div>
+<div class="card"><b>Что значит каждое поле</b><ul class="mut" style="margin:6px 0 0;padding-left:18px"><li><b>Водитель</b>: с кого удерживаем (или кому добавляем).</li><li><b>Что это</b>: «Разовая запись» делается один раз за выбранную неделю. «Регулярно или в рассрочку» повторяется каждую неделю или месяц, пока не закончится.</li><li><b>Категория</b>: в какой столбец таблицы попадёт сумма (Аренда, Долг, Долг ZUS, Выплата ZUS).</li><li><b>Название</b>: пометка для себя, водителю не показывается.</li><li><b>Сумма (zł)</b>: у разовой записи вся сумма. У регулярной это сумма за один период: сколько удерживать за неделю или за месяц (например 500 в неделю или 1532,76 в месяц).</li><li><b>Делить на части по (zł) в неделю</b> (только при периодичности «Месяц»): сумма месяца удерживается частями по этой сумме каждую неделю, начиная с первой недели месяца, пока не наберётся вся сумма месяца. Последняя часть меньше. В следующем месяце всё повторяется само. Пример: сумма 1532,76, часть 600 даёт 600, 600, 332,76. «Общую сумму долга» в этом случае оставьте пустой. Если водителю за неделю не хватило денег, невыплаченное остаётся долгом и переносится кнопкой «Перенести долги».</li><li><b>Общая сумма долга</b> (только у регулярной): сколько водитель должен вернуть всего (например 2000). Части удерживаются, пока не наберётся эта сумма. Последняя часть может быть меньше. Если поле пустое, удержание идёт без конца, пока вы не удалите запись.</li><li><b>Направление</b> (разовая): «Удержать» вычитает из выплаты, «Добавить» прибавляет.</li><li><b>Неделя</b> (разовая): за какую неделю запись.</li><li><b>Периодичность</b>: раз в неделю или раз в месяц.</li><li><b>Дата начала</b>: с какой недели начинать. Лучше указать понедельник этой недели.</li><li><b>Дата окончания</b>: после неё удержание прекращается, даже если общая сумма не набрана. Можно оставить пустой.</li><li><b>Получатель</b> и <b>сумма получателю за одну часть</b>: если удержанное надо передать другому водителю, выберите его и укажите, сколько ему идёт с каждой части.</li><li><b>Изменить</b> (в списке выше): новая сумма или условия с выбранной недели (прошлые недели остаются по старым условиям), закрыть долг или остановить план, поправить название. У разовой записи меняется сама запись.</li><li><b>Удалить</b>: только для ошибочно созданной записи. Удаление меняет расчёт всех недель, где запись участвовала; нажмите дважды для подтверждения.</li></ul></div>
 </section>
 
 <section id="t4" class="hid"><div id="rv"></div></section>
@@ -393,15 +393,81 @@ $("ndb").onclick=async()=>{if(!db){$("ndm").textContent="Хранилище не
 function drawI(){const ds=Object.entries(S.dr).sort((a,b)=>a[1].name.localeCompare(b[1].name));
 const o='<option value="">—</option>'+ds.map(([k,d])=>'<option value="'+k+'">'+esc(d.name)+'</option>').join("");
 const v=$("fd").value,vr=$("fr").value;$("fd").innerHTML=o;$("fr").innerHTML=o;$("fd").value=v;$("fr").value=vr;
-const its=Object.entries(S.it).sort((a,b)=>(a[1].kind+a[1].driver).localeCompare(b[1].kind+b[1].driver));
-const doneIt=([id,it])=>it.kind==="plan"&&(it.cat==="debt"||it.cat==="zus")&&+it.total>0&&+it.amount>0&&it.start<=addD(cur,6)&&planLeft(it,addD(cur,-7))===0;
-let showDone=false;try{showDone=localStorage.getItem("showDone")==="1"}catch(e){}
-const nDone=its.filter(doneIt).length;let h='<h2>Записи и планы</h2>';
-if(nDone)h+='<p class="mut">Погашенных долгов: '+nDone+'. Они остаются в списке и не мешают: расчёт прошлых недель опирается на них, поэтому удалять их не нужно (удаление изменило бы старые недели). <label style="display:inline;font-weight:400"><input type="checkbox" id="sdn"'+(showDone?" checked":"")+'> показывать погашенные</label></p>';
-if(!its.length)h+='<p class="mut">Пока ничего нет.</p>';else{h+='<div class="tw"><table><tr><th>Водитель</th><th>Название</th><th>Условия</th><th></th></tr>';
-its.forEach(([id,it])=>{const dn1=doneIt([id,it]);if(dn1&&!showDone)return;const lf1=planLeft(it,addD(cur,-7));const dn=S.dr[it.driver]?S.dr[it.driver].name:it.driver;let c=it.kind==="op"?it.dir+" "+f(+it.amount)+" zł, неделя "+wl(it.week):f(+it.amount)+" zł / "+it.freq.toLowerCase()+", с "+it.start+(it.end?" по "+it.end:"")+(+it.part?", по "+f(+it.part)+" в неделю":"")+(+it.total?", всего "+f(+it.total):(+it.part?"":", без конца"))+(it.to&&S.dr[it.to]?", получатель "+S.dr[it.to].name+" "+f(+it.toAmt):"")+(dn1?". ✔ Долг погашен":lf1>0?". Осталось по плану: "+f(lf1)+" zł":"");
-h+='<tr><td>'+esc(dn)+'</td><td>'+esc((CAT[it.cat]||"Долг")+": "+(it.title||""))+'</td><td>'+esc(c)+'</td><td><button class="g" data-del="'+id+'">Удалить</button></td></tr>'});h+='</table></div>'}
-$("il").innerHTML=h;if($("sdn"))$("sdn").onchange=e=>{try{localStorage.setItem("showDone",e.target.checked?"1":"0")}catch(x){}drawI()};$("il").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.arm){db.doc("items/"+b.dataset.del).delete()}else{b.dataset.arm=1;b.textContent="Точно удалить?"}})}
+let showArc=false;try{showArc=localStorage.getItem("showDone")==="1"}catch(e){}
+const all=Object.entries(S.it),nArc=all.filter(([id,it])=>itArc(it)).length;
+const q=norm(IQ||"");
+let h='<h2>Записи и планы</h2><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><input id="iq" placeholder="Поиск по водителю" style="max-width:320px" value="'+esc(IQ||"")+'"><label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0;white-space:nowrap"><input type="checkbox" id="sdn" style="width:auto"'+(showArc?" checked":"")+'> показывать архив ('+nArc+')</label></div>';
+h+='<p class="mut">В архиве: погашенные и закрытые долги, прежние условия после изменения, разовые записи старше 8 недель. Они остаются в расчёте прошлых недель.</p>';
+const by={};all.forEach(([id,it])=>{if(!showArc&&itArc(it))return;const dn=S.dr[it.driver]?S.dr[it.driver].name:it.driver;if(q&&!norm(dn).includes(q))return;(by[it.driver]=by[it.driver]||{name:dn,l:[]}).l.push([id,it])});
+const keys=Object.keys(by).sort((a,b)=>by[a].name.localeCompare(by[b].name));
+if(!keys.length)h+='<p class="mut">'+(all.length?"Ничего не найдено.":"Пока ничего нет.")+'</p>';
+else{h+='<div class="tw"><table><tr><th>Название</th><th>Условия</th><th></th></tr>';
+keys.forEach(dk=>{const L=by[dk].l.sort((a,b)=>(a[1].kind==="plan"?0:1)-(b[1].kind==="plan"?0:1)||(b[1].kind==="op"?String(b[1].week).localeCompare(String(a[1].week)):String(a[1].cat).localeCompare(String(b[1].cat))));
+ h+='<tr><td colspan="3" style="background:var(--bg2,rgba(127,127,127,.12))"><b>'+esc(dispName(by[dk].name))+'</b></td></tr>';
+ L.forEach(([id,it])=>{const arc=itArc(it);h+='<tr'+(arc?' class="mut"':'')+'><td style="white-space:normal">'+esc((CAT[it.cat]||"Долг")+": "+(it.title||""))+'</td><td style="white-space:normal">'+esc(itCond(it))+(arc?' <span class="mut">(архив)</span>':'')+'</td><td style="white-space:nowrap"><button class="g" data-ed="'+id+'">Изменить</button> <button class="g" data-del="'+id+'">Удалить</button></td></tr>'})});
+h+='</table></div>'}
+$("il").innerHTML=h;
+$("sdn").onchange=e=>{try{localStorage.setItem("showDone",e.target.checked?"1":"0")}catch(x){}drawI()};
+$("iq").oninput=e=>{IQ=e.target.value;const p=e.target.selectionStart;drawI();const n=$("iq");n.focus();try{n.setSelectionRange(p,p)}catch(x){}};
+$("il").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>openEd(b.dataset.ed));
+$("il").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const id=b.dataset.del;if(b.dataset.arm){db.doc("items/"+id).delete();const e=$("ied");if(e&&e.dataset.id===id)e.innerHTML="";return}
+ const pub=itPub(S.it[id]);b.dataset.arm=1;b.textContent="Точно удалить?";if(pub.length)$("st").textContent="Внимание: запись уже учтена в опубликованных неделях ("+pub.map(wl).join(", ")+"). Удаление изменит их расчёт. Чтобы остановить или поменять сумму, лучше «Изменить»."})}
+let IQ="";
+const RENTW=8;
+function itDone(it){return it.kind==="plan"&&(it.cat==="debt"||it.cat==="zus")&&+it.total>0&&+it.amount>0&&it.start<=addD(cur,6)&&planLeft(it,addD(cur,-7))===0}
+function itArc(it){if(it.kind==="op")return String(it.week||"")<addD(cur,-7*RENTW);if(it.end&&it.end<addD(cur,-7))return true;return itDone(it)}
+function itCond(it){if(it.kind==="op")return it.dir+" "+f(+it.amount)+" zł, неделя "+wl(it.week);
+ const lf=planLeft(it,addD(cur,-7));let c=f(+it.amount)+" zł / "+String(it.freq||"").toLowerCase()+", с "+it.start+(it.end?" по "+it.end:"")+(+it.part?", по "+f(+it.part)+" в неделю":"")+(+it.total?", всего "+f(+it.total):(+it.part?"":", без конца"))+(it.to&&S.dr[it.to]?", получатель "+S.dr[it.to].name+" "+f(+it.toAmt):"");
+ if(itDone(it))c+=". ✔ Долг погашен";else if(it.closed)c+=". Закрыт "+it.closed;else if(lf>0&&!(it.end&&it.end<addD(cur,-7)))c+=". Осталось по плану: "+f(lf)+" zł";
+ const p=it.prev&&S.it[it.prev];if(p)c+=" · ранее: "+f(+p.amount)+" zł / "+String(p.freq||"").toLowerCase()+(+p.part?" по "+f(+p.part):"")+" до "+p.end;
+ return c}
+function itPub(it){const out=[];if(!it)return out;Object.entries(S.wm||{}).forEach(([W,m])=>{if(!m||!m.sent)return;if(it.kind==="op"?it.week===W:(()=>{const x=planW(it,W);return x.d||x.c})())out.push(W)});return out.sort()}
+function edWeeks(def){let h="";for(let i=8;i>=-20;i--){const w=addD(cur,7*i);h+='<option value="'+w+'"'+(w===def?" selected":"")+'>'+wl(w)+(i===0?" (текущая)":"")+'</option>'}return h}
+function openEd(id){const it=S.it[id];if(!it)return;let e=$("ied");if(!e){e=document.createElement("div");e.id="ied";$("il").parentNode.insertBefore(e,$("il"))}
+ e.dataset.id=id;const dn=dispName(S.dr[it.driver]?S.dr[it.driver].name:it.driver),def=$("fw").value||addD(cur,-7);
+ let h='<div class="card"><b>Изменить: '+esc(dn)+' — '+esc((CAT[it.cat]||"Долг")+": "+(it.title||""))+'</b><div class="mut" style="margin:4px 0 8px">'+esc(itCond(it))+'</div>';
+ if(it.kind==="op"){h+='<div class="row"><div><label>Название</label><input id="e_t" value="'+esc(it.title||"")+'"></div><div><label>Направление</label><select id="e_dir"><option'+(it.dir==="Удержать"?" selected":"")+'>Удержать</option><option'+(it.dir==="Добавить"?" selected":"")+'>Добавить</option></select></div><div><label>Сумма (zł)</label><input id="e_a" inputmode="decimal" value="'+f(+it.amount)+'"></div><div><label>Неделя</label><select id="e_w">'+edWeeks(it.week)+'</select></div></div>'}
+ else{const debt=(it.cat==="debt"||it.cat==="zus")&&+it.total>0,left=planLeft(it,addD(def,-7));
+  h+='<div class="row"><div><label>Что сделать</label><select id="e_m"><option value="ch">Изменить условия с недели</option><option value="cl">'+(debt?"Закрыть долг с недели":"Остановить с недели")+'</option><option value="ti">Только название</option></select></div><div><label>Неделя</label><select id="e_w">'+edWeeks(def)+'</select></div><div><label>Название</label><input id="e_t" value="'+esc(it.title||"")+'"></div></div>';
+  h+='<div class="row" id="e_ch"><div><label>Сумма (zł) / '+esc(String(it.freq||"").toLowerCase())+'</label><input id="e_a" inputmode="decimal" value="'+f(+it.amount)+'"></div>'+(it.freq==="Месяц"?'<div><label>Части по (zł) в неделю</label><input id="e_p" inputmode="decimal" value="'+(+it.part?f(+it.part):"")+'"></div>':'')+(debt?'<div><label>Остаток долга с этой недели (zł)</label><input id="e_tot" inputmode="decimal" value="'+f(left)+'"></div>':'')+(it.to?'<div><label>Сумма получателю за часть (zł)</label><input id="e_ra" inputmode="decimal" value="'+f(+it.toAmt||0)+'"></div>':'')+'</div>';
+  if(debt)h+='<div class="row hid" id="e_cl"><div><label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="e_hold" style="width:auto" checked> Удержать остаток <b id="e_left">'+f(left)+'</b> zł одной суммой в этой неделе</label><div class="mut">Снимите галочку, если водитель отдал наличными или долг прощён.</div></div></div>'}
+ h+='<button id="e_sv">Сохранить</button> <button class="g" id="e_x">Отмена</button> <span id="e_msg" class="mut"></span></div>';
+ e.innerHTML=h;e.scrollIntoView({block:"center"});
+ const sync=()=>{if(!$("e_m"))return;const m=$("e_m").value;$("e_ch").classList.toggle("hid",m!=="ch");if($("e_cl"))$("e_cl").classList.toggle("hid",m!=="cl");$("e_w").disabled=m==="ti";
+  const W=$("e_w").value,lf=planLeft(it,addD(W,-7));if($("e_left"))$("e_left").textContent=f(lf);if($("e_tot")&&!$("e_tot").dataset.t)$("e_tot").value=f(lf)};
+ if($("e_m")){$("e_m").onchange=sync;$("e_w").onchange=sync;if($("e_tot"))$("e_tot").oninput=()=>$("e_tot").dataset.t=1;sync()}
+ $("e_x").onclick=()=>{e.innerHTML=""};$("e_sv").onclick=()=>saveEd(id)}
+// с какой даты начинается новая версия: у ежемесячного плана сохраняется прежнее число месяца, чтобы удержание не сдвинулось
+function itNewStart(it,W){if(it.freq!=="Месяц"||+it.part>0)return W;const d=+it.start.slice(8);let y=+W.slice(0,4),m=+W.slice(5,7);
+ const mk=(y,m)=>{const L=new Date(Date.UTC(y,m,0)).getUTCDate();return y+"-"+String(m).padStart(2,"0")+"-"+String(Math.min(d,L)).padStart(2,"0")};
+ let c=mk(y,m);if(c<W){m++;if(m>12){m=1;y++}c=mk(y,m)}return c}
+async function saveEd(id){const it=S.it[id],say=t=>$("e_msg").textContent=t;if(!it)return;const title=$("e_t").value.trim();
+ try{
+ if(it.kind==="op"){const a=pn($("e_a").value),W=$("e_w").value;if(!(a>0))return say("Введите сумму");if(fzOn(it.week)||fzOn(W))return say("Неделя зафиксирована. Откройте её над таблицей, чтобы изменить.");
+  await db.doc("items/"+id).update({title,dir:$("e_dir").value,amount:a,week:W});$("ied").innerHTML="";$("st").textContent="Запись изменена";return}
+ const m=$("e_m").value;
+ if(m==="ti"){await db.doc("items/"+id).update({title});$("ied").innerHTML="";$("st").textContent="Название изменено";return}
+ const W=$("e_w").value,endPrev=addD(W,-1);
+ if(fzOn(W))return say("Неделя "+wl(W)+" зафиксирована. Выберите следующую или откройте её.");
+ if(it.end&&it.end<W)return say("Этот план уже закончился до выбранной недели.");
+ const debt=(it.cat==="debt"||it.cat==="zus")&&+it.total>0,left=planLeft(it,addD(W,-7));
+ const started=it.start<=addD(W,-1)&&(()=>{let s=0;for(let w=mon(it.start);w<W;w=addD(w,7)){const x=planW(it,w);if(x.d||x.c){s=1;break}}return s})();
+ if(m==="cl"){
+  const hold=debt&&$("e_hold")&&$("e_hold").checked&&left>0;
+  if(!confirm((debt?"Закрыть долг":"Остановить план")+" с недели "+wl(W)+"?"+(hold?" Остаток "+f(left)+" zł будет удержан в этой неделе одной суммой.":"")+" Прошлые недели не изменятся."))return;
+  if(started)await db.doc("items/"+id).update({end:endPrev,closed:wl(W),title});else await db.doc("items/"+id).delete();
+  if(hold)await db.collection("items").add({kind:"op",driver:it.driver,cat:it.cat,title:(title||"")+" — остаток при закрытии",amount:r2(left),dir:"Удержать",week:W});
+  $("ied").innerHTML="";$("st").textContent=debt?"Долг закрыт":"План остановлен";return}
+ const a=pn($("e_a").value);if(!(a>0))return say("Введите сумму (чтобы остановить план, выберите «Остановить»)");
+ if(it.freq==="Месяц"&&+it.part>0&&+addD(W,7).slice(8)>7){let w=W;while(+addD(w,7).slice(8)>7)w=addD(w,7);return say("План по частям меняется с начала месяца: выберите неделю "+wl(w)+" (выплата 1–7 числа).")}
+ const nu=Object.assign({},it,{title,amount:a,start:itNewStart(it,W)});delete nu.prev;delete nu.next;delete nu.closed;
+ if($("e_p"))nu.part=pn($("e_p").value)||0;if($("e_ra"))nu.toAmt=pn($("e_ra").value)||0;
+ if(debt){const t=pn($("e_tot").value);if(!(t>0))return say("Укажите остаток долга");nu.total=t}
+ if(!started){nu.start=it.start;await db.doc("items/"+id).set(Object.assign(nu,it.prev?{prev:it.prev}:{}));$("ied").innerHTML="";$("st").textContent="План изменён (он ещё не начинал удерживаться)";return}
+ if(!confirm("Новые условия с недели "+wl(W)+". Прошлые недели остаются по старым условиям. Сохранить?"))return;
+ nu.prev=id;const r=await db.collection("items").add(nu);await db.doc("items/"+id).update({end:endPrev,next:r.id});
+ $("ied").innerHTML="";$("st").textContent="Условия изменены с недели "+wl(W);
+ }catch(e){say("Ошибка: "+(e.code||e.message))}}
 $("fadd").onclick=async()=>{const k=$("fk").value,amt=pn($("fa").value),d=$("fd").value;if(!d||!(amt>0)){$("fm").textContent="Выберите водителя и введите сумму";return}
 const it={kind:k,driver:d,cat:$("fcat").value,title:$("ft").value.trim(),amount:amt};
 if(k==="op"){if(!$("fw").value){$("fm").textContent="Укажите неделю";return}it.dir=$("fdir").value;it.week=mon($("fw").value)}
