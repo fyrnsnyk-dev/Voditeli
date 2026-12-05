@@ -128,7 +128,7 @@ nav button.on{background:var(--card);color:var(--fg);border-bottom-color:var(--a
 <section id="t6" class="hid"></section>
 <section id="t3" class="hid"><div class="card"><div class="row"><div><label for="nd">Новый водитель вручную</label><input id="nd" placeholder="Имя и фамилия"></div></div><button id="ndb">Добавить водителя</button> <span id="ndm" class="mut"></span></div><div id="dl"></div>
 <div class="card"><b>Что значит каждое поле</b><ul class="mut" style="margin:6px 0 0;padding-left:18px"><li><b>Водитель</b>: имя. Можно поправить, изменение сохраняется сразу.</li><li><b>Тариф</b>: от него считается комиссия парка. «Стандарт», «Фикс», «Особый» (подробности в подписи над таблицей).</li><li><b>Фикс. сумма</b>: нужна только для тарифа «Фикс», это комиссия за неделю.</li><li><b>Телефон</b>: номер для входа водителя в приложение, формат +48123456789. Без телефона водителю нельзя опубликовать неделю. У каждого водителя свой номер.</li><li><b>Остатки ZUS</b>: отметка получателя остатков ZUS. В печатной таблице у него «Выплата ZUS» выводится со знаком плюс, и в неделе без сумм его строка не печатается. Ставится одному человеку.</li><li><b>Объединить</b>: если один водитель записан дважды (разное написание имени), выберите, с кем объединить. Все данные перейдут второму, первый удалится.</li></ul></div></section>
-<div id="tools" class="card"><b>Служебное</b><div class="row"><button class="g" id="tbBk">💾 Копия базы</button><button class="g" id="tbRs">♻ Восстановление базы</button><button class="g" id="tbOut">Выйти</button></div><div class="row"><button class="g" id="bkS">💾 Копия панели (всё время)</button><button class="g" id="bkL">♻ Восстановить панель из копии</button><input type="file" id="bkF" accept=".json,application/json" style="display:none"><span id="bkM" class="mut"></span></div>
+<div id="tools" class="card"><b>Служебное</b><div class="row"><button class="g" id="tbBk">💾 Копия базы и программы</button><button class="g" id="tbRs">♻ Восстановление базы</button><button class="g" id="tbOut">Выйти</button></div>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -596,22 +596,6 @@ function draw0(){if(!up){const ks=Object.keys(S.wk).sort(),l=ks[ks.length-1];if(
 let drawT=0;const draw=()=>{clearTimeout(drawT);drawT=setTimeout(draw0,150)};
 window.onerror=m=>{$("st").textContent="Ошибка страницы: "+m};
 
-$("bkS").onclick=async()=>{const m=$("bkM");try{const dl=await claude.use("downloads");if(!dl){m.textContent="Сохранение файла здесь недоступно";return}
-const out={app:"alex-panel",v:1,created:new Date().toISOString(),drivers:S.dr||{},items:S.it||{},weeks:S.wk||{},wm:S.wm||{},al:S.al||{},cfg:S.cfg||{}};
-await dl.save({filename:"panel_kopiya_"+new Date().toISOString().slice(0,10)+".json",data:JSON.stringify(out)});
-m.textContent="Копия сохранена: водителей "+Object.keys(out.drivers).length+", записей "+Object.keys(out.items).length+", недель "+Object.keys(out.weeks).length+". Её можно добавить в общий архив на странице документов."}catch(e){m.textContent=e&&e.code==="declined"?"Сохранение отменено":"Не удалось сохранить: "+((e&&(e.message||e.code))||e)}};
-$("bkL").onclick=()=>$("bkF").click();
-$("bkF").onchange=async()=>{const f=$("bkF").files[0];$("bkF").value="";if(!f||!db)return;const m=$("bkM");let o;
-try{o=JSON.parse(await f.text());if(o.app!=="alex-panel")throw 0}catch(e){m.textContent="Это не файл копии панели.";return}
-const nd=Object.keys(o.drivers||{}).length,ni=Object.keys(o.items||{}).length,nw=Object.keys(o.weeks||{}).length;
-if(!confirm("Копия от "+new Date(o.created).toLocaleString("ru-RU")+"\nВодителей: "+nd+", записей: "+ni+", недель: "+nw+"\n\nЗаписать в панель поверх текущих данных? Одинаковые записи будут заменены, лишние не удалятся."))return;
-try{let n=0;const tot=nd+ni+nw+2;const put=async(path,d)=>{await db.doc(path).set(d);n++;if(n%10===0)m.textContent="Записано "+n+" из "+tot+"…"};
-holdUntil=Date.now()+60000;
-for(const k in o.drivers)await put("drivers/"+k,o.drivers[k]);
-for(const k in o.items)await put("items/"+k,o.items[k]);
-for(const k in o.weeks)await put("weeks/"+k,o.weeks[k]);for(const k in (o.wm||{}))await put("wkmeta/"+k,o.wm[k]);
-await put("meta/al",{map:o.al||{}});await put("meta/cfg",o.cfg||{});
-holdUntil=0;m.textContent="Готово: записано "+n+" документов."}catch(e){holdUntil=0;m.textContent="Ошибка записи: "+(e.code||e.message||e)}};
 /* ===== Приглашения по ссылке: автозапись из Supabase (таблица referrals), статусы, ручная правка ===== */
 let REFS=[],REFD={},refAt=0,refBusy=false,cnAsk="";
 const ph9=s=>String(s||"").replace(/\D/g,"").slice(-9);
