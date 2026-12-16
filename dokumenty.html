@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Панель владельца — документы</title>
-<script>if(/[?&](embed=1|theme=dark)/.test(location.search))document.documentElement.classList.add('dark');if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<script>if(/[?&](embed=1|theme=dark)/.test(location.search))document.documentElement.classList.add('dark');if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed');if(/[?&]m=1/.test(location.search))document.documentElement.classList.add('mob')</script>
 <style>
   :root { --bg:#f4f5f7; --card:#fff; --text:#1d2129; --muted:#6b7280; --accent:#1f6feb;
           --ok:#1a7f37; --warn:#b26b00; --bad:#c62828; --line:#e3e6ea; --info:#eef2f7; }
@@ -22,6 +22,7 @@
   :root.dark .msg.bad { background:#3d1a1a; } :root.dark .msg.ok { background:#14301f; }
   :root.dark a { color:var(--accent); }
   :root.embed #bkBtn, :root.embed #rsBtn { display:none; }
+  #backPanel, #fltBtn { display:none; } :root.mob #backPanel { display:inline-block; text-decoration:none; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 16px; }
@@ -88,6 +89,22 @@
   #vMsg:empty { display:none; }
   @media (max-width:800px) { #viewer { grid-template-columns:1fr; grid-template-rows:55% 45%; } }
   @media (max-width:640px) { .card { grid-template-columns:1fr; } .thumb, .pdf { width:100%; height:240px; } .sum { margin-left:0; } }
+  /* телефон: одна прокрутка, фильтры свёрнуты, вкладки строкой */
+  @media (max-width:640px) {
+    header { position:static; padding:8px 10px; }
+    .bar { gap:6px; } .bar h1 { font-size:16px; flex:1 1 100%; margin:0; }
+    #fltBtn { display:inline-block; }
+    #month, #weekF, #allMonths, #drvSel, #sortSel { display:none; }
+    :root.fopen #month, :root.fopen #weekF, :root.fopen #allMonths, :root.fopen #drvSel, :root.fopen #sortSel { display:block; flex:1 1 45%; min-width:0; }
+    .bar > * { order:5; } .bar h1 { order:0; } #backPanel { order:1; } #search { flex:1 1 100% !important; min-width:0 !important; order:2; } #fltBtn { order:3; }
+    #month, #weekF, #allMonths, #drvSel, #sortSel { order:4; }
+    .btn { padding:7px 10px; font-size:14px; }
+    #bkBtn, #rsBtn, #logout { display:none; }
+    .tabs { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+    .tab { white-space:nowrap; flex:0 0 auto; padding:5px 10px; font-size:14px; }
+    main { padding:10px; overflow-x:hidden; }
+    .card { max-width:100%; } .thumb, .pdf { height:180px !important; }
+  }
 </style>
 </head>
 <body>
@@ -114,10 +131,12 @@
   <header>
     <div class="bar">
       <h1>Документы водителей</h1>
-      <input id="month" type="month" title="Месяц, к которому относится фактура">
+      <a class="btn ghost" id="backPanel" href="panel.html">← Панель</a>
+      <input id="month" type="month" title="Месяц по дате фактуры">
       <select id="weekF" title="Неделя: принятые считаются по дате принятия, отклонённые по дате отклонения, остальные по дате загрузки"><option value="">Все недели</option></select>
       <button class="btn ghost" id="allMonths" title="Показать документы за все месяцы">Все месяцы</button>
       <input id="search" type="text" placeholder="Поиск: водитель, NIP, номер, сумма" style="flex:1;min-width:200px">
+      <button class="btn ghost" id="fltBtn">Фильтры ▾</button>
       <select id="drvSel" title="Показать документы одного водителя"><option value="">Все водители</option></select>
       <select id="sortSel" title="Сортировка списка"><option value="def">Сортировка: по умолчанию</option><option value="acc">По дате принятия</option><option value="sum">По сумме</option><option value="drv">По водителю</option></select>
       <button class="btn ghost" id="reload">Обновить</button>
@@ -290,7 +309,10 @@ async function init() {
   }
   fillWeekF();
   load();
+  const act = new URLSearchParams(location.search).get('do');   // открыто с телефона из панели с действием (копия/восстановление)
+  if (act && $(act)) setTimeout(() => $(act).click(), 300);
 }
+$('fltBtn').onclick = () => { const o = document.documentElement.classList.toggle('fopen'); $('fltBtn').textContent = o ? 'Фильтры ▴' : 'Фильтры ▾'; };
 
 // ---------- загрузка ----------
 function driverName(d) {
@@ -356,11 +378,12 @@ async function ksefStatus() {   // строка «последняя сверк�
     el.className = (stale || err) ? '' : 'muted';
   } catch (e) { el.innerHTML = ''; }
 }
+const nextMonth = m => { let [y, n] = m.split('-').map(Number); n++; if (n > 12) { n = 1; y++; } return y + '-' + String(n).padStart(2, '0'); };
 async function load() {
   msg('topMsg', 'Загружаем…');
   const m = $('month').value;
   const wf = $('weekF').value, lo = wf ? addDays(wf, -2) + 'T00:00:00Z' : '', hi = wf ? addDays(wf, 10) + 'T00:00:00Z' : '';
-  const flt = q => wf ? q.or(`and(accepted_at.gte.${lo},accepted_at.lt.${hi}),and(rejected_at.gte.${lo},rejected_at.lt.${hi}),and(uploaded_at.gte.${lo},uploaded_at.lt.${hi})`) : (m ? q.eq('period_month', m + '-01') : q);
+  const flt = q => wf ? q.or(`and(accepted_at.gte.${lo},accepted_at.lt.${hi}),and(rejected_at.gte.${lo},rejected_at.lt.${hi}),and(uploaded_at.gte.${lo},uploaded_at.lt.${hi})`) : (m ? q.or(`and(invoice_date.gte.${m}-01,invoice_date.lt.${nextMonth(m)}-01),and(invoice_date.is.null,uploaded_at.gte.${m}-01T00:00:00,uploaded_at.lt.${nextMonth(m)}-01T00:00:00)`) : q);
   $('month').disabled = !!wf;
   const mkQ = () => flt(sb.from('invoices').select('*, drivers(*)')).order('uploaded_at', { ascending: false }).order('id');
   let { data, error } = await pageAll(mkQ);
@@ -872,9 +895,8 @@ async function openPkg(selMonth) {
   const err = a.error || b.error;
   if (err) return $('pkgView').innerHTML = `<main><div class="msg bad">Ошибка: ${esc(err.message)}${/acc_batch|accepted_at/.test(err.message) ? ' — запустите invoices_update_12.sql' : ''}</div><button class="btn ghost" id="pkgBack">← Назад</button></main>`, $('pkgBack').onclick = closePkg;
   const minDate = new Date(Date.now() - MAX_AGE_DAYS * 864e5).toISOString().slice(0, 10);
-  // месяц документа: неделя принятия относится к месяцу понедельника выплаты (как в расчётах ZUS)
-  const monthOfWeek = W => addDays(W, 7).slice(0, 7);
-  const all = (a.data || []).filter(r => !isKsef(r)).map(r => Object.assign(r, { _m: monthOfWeek(invWeek(r.accepted_at || r.uploaded_at)) }));
+  // месяц документа для бухгалтера — по дате фактуры/парагона (1–последнее число месяца); без даты — по дате загрузки
+  const all = (a.data || []).filter(r => !isKsef(r)).map(r => Object.assign(r, { _m: String(r.invoice_date || r.uploaded_at || '').slice(0, 7) }));
   const monthsAvail = [...new Set(all.map(r => r._m))].sort();
   if (!selMonth || !monthsAvail.includes(selMonth)) selMonth = monthsAvail[0] || '';
   pkgSel = selMonth;

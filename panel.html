@@ -792,12 +792,14 @@ setInterval(()=>{if(!document.hidden)fzAuto()},300000);setTimeout(fzAuto,4000);s
 /* вкладка «Документы»: страница документов во встроенном окне, вход общий */
 const _tab=tab;
 tab=function(n){$("t6").classList.add("hid");$("b6").classList.remove("on");$("tools").style.display="";_tab(n)};
-function openDocs(after){$("tools").style.display="none";[1,2,3,4,5].forEach(i=>{$("t"+i).classList.add("hid");$("b"+i).classList.remove("on")});
+const PHONE=()=>matchMedia("(max-width:640px)").matches;
+function docsUrl(act){const dk=document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);return "dokumenty.html?m=1"+(dk?"&theme=dark":"")+(act?"&do="+act:"")+"&v="+Date.now()}
+function openDocs(after){if(PHONE()&&!after){location.href=docsUrl();return}$("tools").style.display="none";[1,2,3,4,5].forEach(i=>{$("t"+i).classList.add("hid");$("b"+i).classList.remove("on")});
   if(!$("t6").firstChild){const f=document.createElement("iframe");f.id="docf";f.src="dokumenty.html?embed=1&v="+Date.now();f.onload=()=>{if(after)after(f)};$("t6").appendChild(f);after=after}
   else if(after)after($("docf"));
   $("t6").classList.remove("hid");$("b6").classList.add("on")}
 $("b6").onclick=()=>openDocs();
-const inDocs=id=>openDocs(f=>{const t=setInterval(()=>{try{const e=f.contentDocument.getElementById(id);if(e&&!e.closest(".hidden")){clearInterval(t);e.click()}}catch(x){clearInterval(t)}},300);setTimeout(()=>clearInterval(t),15000)});
+const inDocs=id=>PHONE()?(location.href=docsUrl(id)):openDocs(f=>{const t=setInterval(()=>{try{const e=f.contentDocument.getElementById(id);if(e&&!e.closest(".hidden")){clearInterval(t);e.click()}}catch(x){clearInterval(t)}},300);setTimeout(()=>clearInterval(t),15000)});
 $("lgB").onclick=async()=>{$("lgB").disabled=true;$("lgM").textContent="";const{error}=await sb.auth.signInWithPassword({email:$("lgE").value.trim().toLowerCase(),password:$("lgP").value});$("lgB").disabled=false;if(error){$("lgM").textContent="Не удалось войти: "+error.message;return}authInit()};
 $("tbOut").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("tbBk").onclick=()=>inDocs("bkBtn");$("tbRs").onclick=()=>inDocs("rsBtn");
