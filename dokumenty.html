@@ -480,6 +480,9 @@ function card(r) {
   else if (vat.ok === false) tags.push(`<span class="tag bad">${vat.found ? 'Продавец не активен в VAT' : 'NIP нет в реестре VAT'}</span>`);
   if (r.in_ksef) tags.push(`<span class="tag ksef">KSeF${r.ksef_hash ? ' (QR)' : ''} — не бухгалтеру</span>`);
   if (r.auto_accepted) tags.push('<span class="tag ok">Автоприём</span>');
+  if (r.owner_ok_at) tags.push(r.status === 'accepted'
+    ? `<span class="tag ok">Одобрен владельцем ${fmtDT(r.owner_ok_at)} · принят после сверки с KSeF ${fmtDT(r.accepted_at)}</span>`
+    : `<span class="tag ksef">Одобрен владельцем ${fmtDT(r.owner_ok_at)} — ждёт фактуру в KSeF, примется сам</span>`);
   const sim = similar(r);
   if (sim.length) tags.push(`<span class="tag bad">Похожий документ: ${sim.map(o => esc(driverName(o.drivers)) + ' ' + esc(o.invoice_date)).join('; ')}</span>`);
   const st = { pending: '<span class="tag warn">на проверке</span>', accepted: '<span class="tag ok">принят</span>', rejected: '<span class="tag bad">отклонён</span>' }[r.status] || '';
@@ -557,6 +560,12 @@ async function doAction(r, act, amountText, reason, ed) {
         }
       }
     } else if (String(r.seller_nip || '').replace(/\D/g, '') === OWN_NIP(r)) return 'NIP продавца = NIP нашей фирмы. Откройте документ на весь экран и исправьте NIP по фото.';
+    // подтверждение транзакции / документ KSeF, ещё не сверенный: одобряем и ждём фактуру в KSeF
+    r._wait = false;
+    if (isKsef(r) && (!r.ksef_number || upd.ksef_number === null)) {
+      Object.assign(upd, { status: 'pending', needs_ksef: true, in_ksef: false, ksef_number: null, owner_ok_at: new Date().toISOString() });
+      r._needMatch = true;
+    }
   } else if (act === 'reject') {
     if (!reason) return 'Выберите причину отклонения — водитель увидит её в приложении.';
     if (reason === 'other') {
@@ -564,14 +573,22 @@ async function doAction(r, act, amountText, reason, ed) {
       if (!reason) return 'cancel';
     }
     if (r.acc_batch && !confirm(`Этот документ уже ушёл бухгалтеру в пакете ${r.acc_batch}. Всё равно отклонить?`)) return 'cancel';
-    upd = { status: 'rejected', reject_reason: reason, auto_accepted: false };
+    upd = { status: 'rejected', reject_reason: reason, auto_accepted: false, owner_ok_at: null };
   } else if (act === 'reopen') {
     if (r.acc_batch && !confirm(`Этот документ уже ушёл бухгалтеру в пакете ${r.acc_batch}. Всё равно вернуть на проверку?`)) return 'cancel';
-    upd = { status: 'pending', reject_reason: null, auto_accepted: false };
+    upd = { status: 'pending', reject_reason: null, auto_accepted: false, owner_ok_at: null };
   } else return 'cancel';
   const { data: fresh, error } = await sb.from('invoices').update(upd).eq('id', r.id).select('*').maybeSingle();
   if (error) return error.code === '23505' ? await dupInfo(r, upd) : 'Ошибка: ' + esc(error.message);
   Object.assign(r, upd, fresh || {});   // даты принятия/отклонения ставит база — берём их оттуда
+  if (r._needMatch) {   // сразу сверяем с KSeF только этот документ
+    r._needMatch = false;
+    const m = await sb.rpc('ksef_match_doc', { p_id: r.id });
+    if (m.error) return 'Одобрено, но сверка не запустилась: ' + esc(m.error.message) + (/ksef_match_doc/.test(m.error.message) ? ' (запустите supabase_shag19_ruchnoe_prinyatie.sql)' : '');
+    const { data: f2 } = await sb.from('invoices').select('*').eq('id', r.id).maybeSingle();
+    if (f2) Object.assign(r, f2);
+    r._wait = r.status !== 'accepted';
+  }
   return null;
 }
 document.addEventListener('click', async e => {
@@ -591,6 +608,7 @@ document.addEventListener('click', async e => {
   b.disabled = false;
   if (err && err !== 'cancel') return alertMsg(err);
   render();
+  if (b.dataset.act === 'accept' && r._wait) msg('topMsg', 'Одобрено: ' + esc(driverName(r.drivers)) + ', ' + money(r.gross_amount) + ' zł — фактуры пока нет в KSeF, документ примется сам после сверки.', 'ok');
 });
 
 // ---------- просмотр на весь экран ----------
@@ -635,7 +653,7 @@ async function vAct(act) {
   if (err) { showDoc(); if (err !== 'cancel') $('vMsg').innerHTML = `<div class="msg bad">${err}</div>`; return; }
   // документ ушёл из текущей вкладки — убираем его из очереди и показываем следующий
   const f = TABS.find(x => x[0] === tab)[2];
-  const done = { accept: 'Принято', reject: 'Отклонено', reopen: 'Возвращено на проверку' }[act] + ': ' + esc(driverName(r.drivers)) + ', ' + money(r.gross_amount) + ' zł.';
+  const done = (act === 'accept' && r._wait ? 'Одобрено, ждёт фактуру в KSeF (примется само после сверки)' : { accept: 'Принято', reject: 'Отклонено', reopen: 'Возвращено на проверку' }[act]) + ': ' + esc(driverName(r.drivers)) + ', ' + money(r.gross_amount) + ' zł.';
   let moved = false;
   if (!f(r)) { vList.splice(vIdx, 1); if (vIdx >= vList.length) vIdx = Math.max(0, vList.length - 1); moved = vList.length > 0; }
   else if (vIdx < vList.length - 1) { vIdx++; moved = true; }
