@@ -1182,6 +1182,7 @@ function resetForm() {
   if (!(pendingQr && $('sellerNip').value.replace(/\D/g, '') === pendingQr.nip)) $('sellerNip').value = '';
   $('invNumber').value = ''; nipAuto = false; show('nipHint', false); show('nipMissing', false); typeTouched = false;
   numAuto = false; show('numHint', false);
+  $('docType').value = 'faktura'; applyDocType();   // тип не переносится с прошлого документа
   if (document.getElementById('qrFound')) setQrMode(null);
   show('preview', false); show('formFields', false);
   $('sizeInfo').textContent = ''; msg('fileMsg', ''); msg('sendMsg', '');
@@ -1534,6 +1535,19 @@ async function findQrDeep(img) {
   if (!out.size) add(await zxingTexts(scaledCanvas(img, 1400)));
   return [...out];
 }
+// «NIEFISKALNY» узким шрифтом кассы читается как NIEFTSKALNY, NIETISKALNY, NIEFLSKALNY
+const NIEFISK = /NIE[FT][A-Z]{0,2}SKAL/;
+// напечатанный номер KSeF: NIP продавца - дата ГГГГММДД - код. Дате верим, только если NIP прочитан без ошибки (контрольная цифра)
+function ksefNum(text) {
+  let any = null;
+  for (const m of String(text || '').matchAll(/(?<!\d)(\d{10})\s?[-–—]\s?(20\d\d)(\d\d)(\d\d)\s?[-–—]\s?[0-9A-Z]{2}/gi)) {
+    if (+m[3] < 1 || +m[3] > 12 || +m[4] < 1 || +m[4] > 31) continue;
+    const r = { nip: m[1], date: `${m[2]}-${m[3]}-${m[4]}`, sure: nipValid(m[1]) };
+    if (r.sure) return r;
+    any = any || r;
+  }
+  return any;
+}
 function ksefInfo(qrTexts, ocrText) {
   const links = qrTexts.filter(q => /ksef/i.test(q));
   let qrNip = null, qrDate = null;
@@ -1542,10 +1556,10 @@ function ksefInfo(qrTexts, ocrText) {
     if (m) { qrNip = m[1]; qrDate = `${m[4]}-${m[3]}-${m[2]}`; break; }
   }
   // само слово «KSeF» бывает пустой графой — считаем только номер KSeF вида 5833530463-20261020-ABC123-…
-  const word = /\d{10}\s?-\s?\d{8}\s?-\s?[0-9A-F]{6}/i.test(ocrText || '');
+  const word = !!ksefNum(ocrText);
   // «Potwierdzenie transakcji» (ORLEN и др.) — сама фактура уходит в KSeF
   const letters = (ocrText || '').toUpperCase().replace(/[^A-ZĄĆĘŁŃÓŚŹŻ]/g, '');
-  const confirm = /OTWIERDZ.{0,12}(TRANSA|RANSAK)/.test(letters) || /NIEFISKAL/.test(letters) || /KSEF/.test(letters) || (/OFFLINE/.test(letters) && /CERTYFIKAT/.test(letters));
+  const confirm = /OTWIERDZ.{0,12}(TRANSA|RANSAK)/.test(letters) || NIEFISK.test(letters) || /KSEF/.test(letters) || (/OFFLINE/.test(letters) && /CERTYFIKAT/.test(letters));
   return { inKsef: links.length > 0 || word || confirm, links, qrNip, qrDate, word, confirm };
 }
 
@@ -1562,7 +1576,7 @@ function docKind(text, buyerFound) {
       /DOWODWYDANIA/.test(L) ? 'Dowód wydania' :
       (/RAPORTUKASOWEGO|DOKKASOWEGO|KASAPRZYJMIE|DOWODWPLATY/.test(L) || /\bKP\s+NR\b/i.test(raw)) ? 'KP — dowód wpłaty, nie faktura' :
       /POTWIERDZENIE(WYKONANIA)?PRZELEWU|POTWIERDZENIEOPERACJI/.test(L) ? 'Potwierdzenie przelewu' : null;
-  const faktura = /FAKTUR/.test(L), paragon = /PARAGON/.test(L), confirm = /OTWIERDZ.{0,12}(TRANSA|RANSAK)/.test(L) || /NIEFISKAL/.test(L) || /KSEF/.test(L) || (/OFFLINE/.test(L) && /CERTYFIKAT/.test(L));   // подтверждение транзакции: заголовок, «NIEFISKALNY» или QR OFFLINE+CERTYFIKAT
+  const faktura = /FAKTUR/.test(L), paragon = /PARAGON/.test(L), confirm = /OTWIERDZ.{0,12}(TRANSA|RANSAK)/.test(L) || NIEFISK.test(L) || /KSEF/.test(L) || (/OFFLINE/.test(L) && /CERTYFIKAT/.test(L));   // подтверждение транзакции: заголовок, «NIEFISKALNY» или QR OFFLINE+CERTYFIKAT
   // спецификация к фактуре: принимаем, но сама фактура должна найтись в KSeF
   const spec = /SPECZAKUP|SPECYFIKACJA/.test(L);
   // чек с платёжного терминала без фактуры/парагона и без NIP фирмы
@@ -1635,6 +1649,8 @@ function nonCarItem(text) {
 
 // дата документа с фото: все даты в тексте, берётся самая частая (дата продажи/выставления повторяется)
 function extractDate(text) {
+  const kn = ksefNum(text);
+  if (kn && kn.sure && Math.abs(Date.now() - Date.parse(kn.date)) < 400 * 864e5) return kn.date;   // дата из номера KSeF надёжнее
   const found = {}, now = Date.now();
   const add = (y, m, d) => {
     y = +y; m = +m; d = +d;
@@ -1869,9 +1885,9 @@ function clearWarn() { warned = false; $('sendBtn').textContent = t('send'); }
 $('sendBtn').onclick = async () => {
   const amount = parseFloat(($('amount').value || '').replace(/\s/g, '').replace(',', '.'));
   let number = $('invNumber').value.trim();
-  const docType = $('docType').value;
+  let docType = $('docType').value;
   const manualDate = $('dateRow').classList.contains('hidden') ? '' : $('invDate').value;
-  const par = docType === 'paragon', other = docType === 'inny';
+  let par = docType === 'paragon', other = docType === 'inny';
   const sellerNip = $('sellerNip').value.replace(/\D/g, '');
   const qr = prepared && prepared.qr;
   let date = qr ? qr.date : (!$('dateRow').classList.contains('hidden') && !dateAuto ? $('invDate').value : '');   // дата: из QR, введённая/исправленная водителем или читается с фото
@@ -1931,6 +1947,28 @@ $('sendBtn').onclick = async () => {
   }
   if (ksef.qrParsed && !(ksef.qrNip && ksef.qrNip !== sellerNip)) check = { ran: false, source: 'ksef_qr' };   // QR совпал с введённым NIP
   check.ksef = ksef;
+  // тип решает сам документ: в KSeF — только при признаках KSeF на нём (QR, номер KSeF, «Potwierdzenie transakcji», NIEFISKALNY, спецификация)
+  {
+    let kind = check.kind || null;
+    const signs = () => !!(qr || ksef.qrParsed || ksef.inKsef || (kind && (kind.confirm || kind.spec)));
+    if (other && !signs() && ocrJob && ocrJob.text) {   // водитель выбрал «фактура в KSeF», а признаков не видно — читаем фото ещё до двух раз
+      for (let n = 0; n < 2 && !signs() && ocrJob.idx < ocrJob.plan.length; n++) {
+        try { await withTimeout(ocrStep(ocrJob), 45000); } catch (e) { break; }
+        kind = docKind(ocrJob.text, check.buyer); check.kind = kind;
+        const ki = ksefInfo(qtEarly, ocrJob.text); ksef.inKsef = ki.inKsef; ksef.word = ki.word; ksef.confirm = ki.confirm;
+      }
+    }
+    const was = docType;
+    if (signs()) docType = 'inny';
+    else if (other && kind && kind.faktura) docType = 'faktura';
+    else if (other && kind && kind.paragon) docType = 'paragon';
+    if (docType !== was) {
+      check.typeFixed = was + '>' + docType;
+      $('docType').value = docType; applyDocType();
+      par = docType === 'paragon'; other = docType === 'inny';
+      if (par && !prepared.fresh) { $('sendBtn').disabled = false; return msg('sendMsg', () => (t('paragonCamera')), 'bad'); }
+    }
+  }
   msg('sendMsg', () => (t('vatChecking')));
   const vat = await checkVat(sellerNip);
   const shop = notCarShop(vat && vat.name, ocrJob ? ocrJob.text : '');

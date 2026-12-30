@@ -541,6 +541,11 @@ function openDoc(id) {
   show('viewer'); document.body.style.overflow = 'hidden';
   showDoc();
 }
+// признаки KSeF на самом документе: QR, номер KSeF, «Potwierdzenie transakcji», NIEFISKALNY, спецификация
+function hasKsefSign(r) {
+  const oc = r.ocr_check || {}, k = oc.kind || {}, q = oc.ksef || {};
+  return !!(r.ksef_hash || oc.source === 'ksef_qr' || k.confirm || k.spec || q.inKsef || q.qrParsed);
+}
 async function doAction(r, act, amountText, reason, ed) {
   let upd;
   if (act === 'accept') {
@@ -561,10 +566,15 @@ async function doAction(r, act, amountText, reason, ed) {
       }
     } else if (String(r.seller_nip || '').replace(/\D/g, '') === OWN_NIP(r)) return 'NIP продавца = NIP нашей фирмы. Откройте документ на весь экран и исправьте NIP по фото.';
     // подтверждение транзакции / документ KSeF, ещё не сверенный: одобряем и ждём фактуру в KSeF
-    r._wait = false;
+    r._wait = false; r._plain = '';
     if (isKsef(r) && (!r.ksef_number || upd.ksef_number === null)) {
       Object.assign(upd, { status: 'pending', needs_ksef: true, in_ksef: false, ksef_number: null, owner_ok_at: new Date().toISOString() });
       r._needMatch = true;
+      if (!hasKsefSign(r)) {   // признаков KSeF нет: если в KSeF не найдётся — это обычная фактура, принимаем сразу
+        const k = (r.ocr_check || {}).kind;
+        if (k) r._plain = !k.faktura && k.paragon ? 'paragon' : 'faktura';
+        else if (!confirm('Программа не смогла прочитать этот документ.\n\nНа нём есть QR-код KSeF или надпись «Potwierdzenie transakcji»?\n\nОК — да, ждать фактуру в KSeF.\nОтмена — нет, принять как обычную фактуру.')) r._plain = 'faktura';
+      }
     }
   } else if (act === 'reject') {
     if (!reason) return 'Выберите причину отклонения — водитель увидит её в приложении.';
@@ -587,6 +597,11 @@ async function doAction(r, act, amountText, reason, ed) {
     if (m.error) return 'Одобрено, но сверка не запустилась: ' + esc(m.error.message) + (/ksef_match_doc/.test(m.error.message) ? ' (запустите supabase_shag19_ruchnoe_prinyatie.sql)' : '');
     const { data: f2 } = await sb.from('invoices').select('*').eq('id', r.id).maybeSingle();
     if (f2) Object.assign(r, f2);
+    if (r.status !== 'accepted' && r._plain) {
+      const p = await sb.from('invoices').update({ status: 'accepted', doc_type: r._plain, needs_ksef: false, in_ksef: false, ksef_number: null, owner_ok_at: null }).eq('id', r.id).select('*').maybeSingle();
+      if (p.error) return p.error.code === '23505' ? await dupInfo(r, {}) : 'Ошибка: ' + esc(p.error.message);
+      Object.assign(r, p.data || {});
+    }
     r._wait = r.status !== 'accepted';
   }
   return null;
